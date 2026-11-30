@@ -15,8 +15,19 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+from instructors.search import PublicMentorListView, SemanticCatalogSearchView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("api/auth/", include("users.urls")),
+    path("api/instructors/", include("instructors.urls")),
+    path("api/instructors/courses/", include("courses.instructor_urls")),
+    path("api/courses/", include("courses.public_urls")),
+    path("api/opportunities/", include("opportunities.public_urls")),
+    path("api/notifications/", include(("notifications.urls", "notifications"), namespace="user-notifications")),
+    path("api/instructors/notifications/", include(("notifications.instructor_urls", "instructor-notifications"), namespace="instructor-notifications")),
+    path("api/mentors/list/", PublicMentorListView.as_view(), name="public-mentor-list"),
+    path("api/search/semantic/", SemanticCatalogSearchView.as_view(), name="semantic-catalog-search"),
+    path("api/admin/", include("superadmin.urls"))
 ]

@@ -1,0 +1,116 @@
+
+services:
+  db:
+    image: postgres:16
+    container_name: gocyn-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gocyn
+      POSTGRES_USER: gocyn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - gocyn_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gocyn -d gocyn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - gocyn-networks
+
+  gocyn-floci:
+    image: floci/floci:latest
+    container_name: gocyn-floci
+    restart: unless-stopped
+    environment:
+      # Floci defaults to in-memory storage; explicitly persist S3 buckets/objects.
+      FLOCI_STORAGE_MODE: persistent
+      FLOCI_STORAGE_PERSISTENT_PATH: /app/data
+    ports:
+      - "4566:4566"
+    volumes:
+      - ./floci-data:/app/data
+    networks:
+      - gocyn-networks
+
+  course-media-bootstrap:
+    build: .
+    container_name: gocyn-course-media-bootstrap
+    env_file:
+      - .env
+    environment:
+      AWS_S3_ENDPOINT_URL: http://gocyn-floci:4566
+      COURSE_SQS_ENDPOINT_URL: http://gocyn-floci:4566
+      COURSE_MEDIA_BUCKET: ${COURSE_MEDIA_BUCKET:-gocyn-course-media}
+    command:
+      - sh
+      - -c
+      - for attempt in 1 2 3 4 5 6 7 8 9 10; do python manage.py migrate && python manage.py bootstrap_course_media && exit 0; sleep 2; done; exit 1
+    depends_on:
+      db:
+        condition: service_healthy
+      gocyn-floci:
+        condition: service_started
+    networks:
+      - gocyn-networks
+
+  backend:
+    build: .
+    container_name: gocyn-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      AWS_S3_ENDPOINT_URL: http://gocyn-floci:4566
+      S3_ENDPOINT_URL: http://gocyn-floci:4566
+      COURSE_MEDIA_BUCKET: ${COURSE_MEDIA_BUCKET:-gocyn-course-media}
+      COURSE_S3_BROWSER_ENDPOINT_URL: ${COURSE_S3_BROWSER_ENDPOINT_URL:-http://localhost:4566}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      gocyn-floci:
+        condition: service_started
+      course-media-bootstrap:
+        condition: service_completed_successfully
+    networks:
+      - gocyn-networks
+
+  course-video-worker:
+    build: .
+    container_name: gocyn-course-video-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      AWS_S3_ENDPOINT_URL: http://gocyn-floci:4566
+      COURSE_SQS_ENDPOINT_URL: http://gocyn-floci:4566
+      COURSE_MEDIA_BUCKET: ${COURSE_MEDIA_BUCKET:-gocyn-course-media}
+    command: ["python", "manage.py", "process_course_video_queue"]
+    depends_on:
+      db:
+        condition: service_healthy
+      gocyn-floci:
+        condition: service_started
+      course-media-bootstrap:
+        condition: service_completed_successfully
+    networks:
+      - gocyn-networks
+
+
+
+
+networks:
+  gocyn-networks:
+    driver: bridge
+
+
+volumes:
+  gocyn_postgres_data:

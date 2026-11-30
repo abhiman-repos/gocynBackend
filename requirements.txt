@@ -5,3 +5,14 @@ djangorestframework==3.18.3
 gunicorn==26.2.0
 sqlparse==0.6.0
 tzdata==2026.5
+google-auth  #google id token verify karna
+Pillow  #profile image processing
+requests
+gunicorn
+boto3
+django-storages
+psycopg[binary]
+django-cors-headers
+djangorestframework-simplejwt
+weasyprint
+qrcode[pil]

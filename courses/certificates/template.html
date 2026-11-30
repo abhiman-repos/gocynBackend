@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --indigo:#2a1fb5; --blue:#2a4aa8; --ink:#0b0b0b; --muted:#333; }
+  html, body { width: 297mm; height: 210mm; font-family: Poppins, Helvetica, sans-serif; color: var(--ink); }
+  .page { position: relative; width: 297mm; height: 210mm; background: #fff; padding: 6mm; }
+  .frame { position: relative; width: 100%; height: 100%; border: 1.6mm solid var(--indigo); }
+  .logo { position: absolute; top: 9mm; left: 14mm; height: 22mm; width: 34mm; object-fit: contain; }
+  .org { position: absolute; top: 11mm; right: 14mm; text-align: right; }
+  .org h2 { font-size: 21pt; font-weight: 600; letter-spacing: .2px; }
+  .org p { font-size: 9.5pt; margin-top: 1mm; color: var(--ink); }
+  .title { position: absolute; top: 33mm; left: 0; right: 0; text-align: center; }
+  .title h1 { font-size: 58pt; font-weight: 800; letter-spacing: 1px; line-height: 1; }
+  .title h3 { font-size: 17pt; font-weight: 400; letter-spacing: 7pt; margin-top: 3mm; }
+  .title .bar { width: 27mm; height: 1.1mm; background: var(--indigo); margin: 3mm auto 0; border-radius: 1mm; }
+  .body { position: absolute; top: 74mm; left: 0; right: 0; text-align: center; }
+  .certify { font-size: 14pt; }
+  .name { display: inline-block; max-width: 245mm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3mm; padding: 0 12mm 1.5mm; border-bottom: .4mm solid #666; font-size: 31pt; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .5px; }
+  .completed { font-size: 12.5pt; margin-top: 3.5mm; }
+  .course { display: inline-block; max-width: 245mm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3mm; padding: 2mm 8mm; border: .8mm solid var(--blue); border-radius: 3.5mm; font-size: 20pt; font-weight: 600; }
+  .course svg { width: 8mm; height: 8mm; vertical-align: middle; margin-right: 3mm; }
+  .desc { width: 175mm; margin: 4.5mm auto 0; font-size: 11.5pt; line-height: 1.55; color: var(--muted); }
+  .duration { position: absolute; top: 153mm; left: 0; right: 0; text-align: center; }
+  .duration .box { display: inline-block; text-align: left; vertical-align: middle; }
+  .duration svg { width: 11mm; height: 11mm; vertical-align: middle; margin-right: 3mm; }
+  .duration .lbl { font-size: 12pt; color: var(--blue); letter-spacing: .3px; line-height: 1.1; }
+  .duration .val { font-size: 13pt; font-weight: 600; }
+  .sign { position: absolute; left: 17mm; bottom: 12mm; width: 80mm; text-align: center; }
+  .sign .line { border-top: .5mm solid #666; padding-top: 2mm; }
+  .sign b { font-size: 12pt; font-weight: 600; display: block; }
+  .sign span { font-size: 11pt; }
+  .sign img { height: 13mm; display: block; margin: 0 auto 1mm; }
+  .verify { position: absolute; right: 14mm; bottom: 10mm; text-align: right; font-size: 9.5pt; line-height: 1.35; }
+  .verify b { font-weight: 600; display: block; font-size: 10pt; }
+  .verify .id, .verify .url { color: var(--blue); display: block; margin-bottom: 2mm; }
+  .qr { position: absolute; right: 14mm; bottom: 38mm; width: 20mm; height: 20mm; }
+</style>
+</head>
+<body>
+<div class="page"><div class="frame">
+  <img class="logo" src="{{LOGO}}" alt="Gocyn">
+  <div class="org"><h2>{{ORG_NAME}}</h2><p>{{ORG_TAGLINE}}</p></div>
+  <div class="title">
+    <h1>CERTIFICATE</h1><h3>OF COMPLETION</h3><div class="bar"></div>
+  </div>
+  <div class="body">
+    <div class="certify">This is to certify that</div>
+    <div class="name">{{NAME}}</div>
+    <div class="completed">has successfully completed the course</div>
+    <div class="course">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2a4aa8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10.5V15c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/><path d="M21 8v6"/>
+      </svg>{{COURSE}}
+    </div>
+    <div class="desc">{{DESCRIPTION}}</div>
+  </div>
+  <div class="duration">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#2a4aa8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/>
+    </svg>
+    <div class="box"><div class="lbl">{{DATE_LABEL}}</div><div class="val">{{DATE_TEXT}}</div></div>
+  </div>
+  <div class="sign">
+    {{SIGNATURE_IMG}}
+    <div class="line"><b>{{SIGNER_TITLE}}</b><span>{{ORG_NAME}}</span></div>
+  </div>
+  <img class="qr" src="{{QR}}" alt="Certificate verification QR">
+  <div class="verify">
+    <b>Certificate ID</b><span class="id">{{CERT_ID}}</span>
+    <b>Verify at</b><span class="url">{{VERIFY_DISPLAY}}</span>
+  </div>
+</div></div>
+</body>
+</html>

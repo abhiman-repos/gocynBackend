@@ -1,16 +1,51 @@
-.venv/
-
+# Python bytecode and caches
 __pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
 
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local environment variables and credentials
 .env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+.aws/
+*.pem
+*.key
 
+# Local databases and uploaded/generated files
+*.sqlite3
 db.sqlite3
-
-.vscode/
-
-uploads/
+/media/
+/uploads/
+/staticfiles/
+floci-data/
 tmp/
 temp/
 
+# Build and runtime artifacts
 build/
+dist/
+*.log
+*.pid
+celerybeat-schedule*
 
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
